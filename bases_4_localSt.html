@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Registration</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <h1 id="heading">User Registration</h1>
+
+    <div id="input-group">
+      <!-- Username -->
+      <input id="username" placeholder="Username" />
+      <small id="usernameError"></small>
+
+      <!-- Email -->
+      <input id="email" type="email" placeholder="Email Address" />
+      <small id="emailError"></small>
+
+      <!-- Address -->
+      <input id="address" placeholder="Address" />
+      <small id="addressError"></small>
+
+      <!-- Password -->
+      <input id="password" type="password" placeholder="Password" />
+      <small id="passwordError"></small>
+
+      <button onclick="register()">Register User</button>
+    </div>
+
+    <!-- Cards Container -->
+    <div class="container mt-4">
+      <div class="row g-3" id="container"></div>
+    </div>
+
+    <script>
+      // Heading Style
+
+      let heading = document.getElementById("heading");
+
+      heading.style.textAlign = "center";
+      heading.style.color = "blue";
+      heading.style.marginTop = "20px";
+
+      // Body Style
+
+      document.body.style.backgroundColor = "black";
+
+      // Form Group Style
+
+      let group = document.getElementById("input-group");
+
+      group.style.display = "flex";
+      group.style.flexDirection = "column";
+      group.style.gap = "5px";
+      group.style.width = "320px";
+      group.style.margin = "30px auto";
+      group.style.padding = "20px";
+      group.style.backgroundColor = "white";
+      group.style.borderRadius = "10px";
+
+      // Input Style
+
+      let inputs = document.querySelectorAll("input");
+
+      inputs.forEach((input) => {
+        input.style.padding = "12px";
+        input.style.fontSize = "12px";
+        input.style.textAlign = "center";
+        input.style.borderRadius = "5px";
+        input.style.border = "1px solid gray";
+      });
+
+      // Error Text Style
+
+      let errors = document.querySelectorAll("small");
+
+      errors.forEach((error) => {
+        error.style.color = "red";
+        error.style.fontSize = "12px";
+      });
+
+      // Button Style
+
+      let button = document.querySelector("button");
+
+      button.style.padding = "12px";
+      button.style.fontSize = "12px";
+      button.style.backgroundColor = "blue";
+      button.style.color = "white";
+      button.style.border = "none";
+      button.style.borderRadius = "5px";
+      button.style.marginTop = "10px";
+
+      // Get Users From Local Storage
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      // Display Old Users
+
+      users.forEach((user, index) => {
+        createCard(user, index);
+      });
+
+      // Register Function
+
+      function register() {
+        // Inputs
+
+        let usernameInput = document.getElementById("username");
+        let emailInput = document.getElementById("email");
+        let addressInput = document.getElementById("address");
+        let passwordInput = document.getElementById("password");
+
+        // Error Elements
+
+        let usernameError = document.getElementById("usernameError");
+        let emailError = document.getElementById("emailError");
+        let addressError = document.getElementById("addressError");
+        let passwordError = document.getElementById("passwordError");
+
+        // Clear Old Errors
+
+        usernameError.textContent = "";
+        emailError.textContent = "";
+        addressError.textContent = "";
+        passwordError.textContent = "";
+
+        // Values
+
+        let username = usernameInput.value.trim();
+        let email = emailInput.value.trim();
+        let address = addressInput.value.trim();
+        let password = passwordInput.value.trim();
+
+        let valid = true;
+
+        // Validation
+
+        if (username === "") {
+          usernameError.textContent = "Username is required";
+          valid = false;
+        }
+
+        if (email === "") {
+          emailError.textContent = "Email is required";
+          valid = false;
+        } else if (!email.includes("@")) {
+          emailError.textContent = "Enter valid email";
+          valid = false;
+        }
+
+        if (address === "") {
+          addressError.textContent = "Address is required";
+          valid = false;
+        }
+
+        if (password === "") {
+          passwordError.textContent = "Password is required";
+          valid = false;
+        } else if (password.length < 6) {
+          passwordError.textContent =
+            "Password must contain minimum 6 characters";
+          valid = false;
+        }
+
+        // Stop Function If Invalid
+
+        if (!valid) {
+          return;
+        }
+
+        // User Object
+
+        let user = {
+          username,
+          email,
+          address,
+        };
+
+        // Add User
+
+        users.push(user);
+
+        // Store In Local Storage
+
+        localStorage.setItem("users", JSON.stringify(users));
+
+        // Create Card
+
+        createCard(user, users.length - 1);
+
+        // Clear Inputs
+
+        usernameInput.value = "";
+        emailInput.value = "";
+        addressInput.value = "";
+        passwordInput.value = "";
+      }
+
+      // Create Card Function
+
+      function createCard(user, index) {
+        let col = document.createElement("div");
+        col.className = "col-md-6 col-lg-4";
+
+        let card = document.createElement("div");
+
+        card.style.backgroundColor = "white";
+        card.style.padding = "20px";
+        card.style.borderRadius = "10px";
+        card.style.textAlign = "center";
+        card.style.border = "2px solid black";
+
+        // Elements
+
+        let nameText = document.createElement("h5");
+        let emailText = document.createElement("h5");
+        let addressText = document.createElement("h6");
+
+        let deleteBtn = document.createElement("button");
+
+        // Button Style
+
+        deleteBtn.style.backgroundColor = "red";
+        deleteBtn.style.border = "none";
+        deleteBtn.style.fontSize = "15px";
+        deleteBtn.style.color = "white";
+        deleteBtn.style.borderRadius = "5px";
+        deleteBtn.style.padding = "10px";
+
+        // Values
+
+        nameText.textContent = user.username;
+        emailText.textContent = user.email;
+        addressText.textContent = user.address;
+
+        deleteBtn.textContent = "Delete";
+
+        // Delete Function
+
+        deleteBtn.onclick = function () {
+          col.remove();
+
+          users.splice(index, 1);
+
+          localStorage.setItem("users", JSON.stringify(users));
+        };
+
+        // Append
+
+        card.appendChild(nameText);
+        card.appendChild(emailText);
+        card.appendChild(addressText);
+        card.appendChild(deleteBtn);
+
+        col.appendChild(card);
+
+        document.getElementById("container").appendChild(col);
+      }
+    </script>
+  </body>
+</html>
